@@ -135,6 +135,8 @@
     padding:0 10px calc(env(safe-area-inset-bottom) + 10px);
   }
   .sheet.show{transform:translate(-50%,0)}
+  .sheet.slow{transition-duration:1.6s}
+  .backdrop.slow{transition-duration:1.4s}
   @media (min-width:761px){
     .sheet{bottom:50%;transform:translate(-50%,calc(50% + 100vh))}
     .sheet.show{transform:translate(-50%,50%)}
@@ -452,14 +454,14 @@ function play(){
   if (p && p.catch) p.catch(e => { if (e && e.name === "NotAllowedError") $("tap").classList.add("show"); });
 }
 // 영상 끝 → 팝업 (폰에서 놓치지 않도록 여러 겹)
-let mode = "main";   // main = 예수님 영상, santa = X 누른 뒤 산타 영상
+let mode = "main", slowTimer = null;   // main = 예수님 영상, santa = X 누른 뒤 산타 영상
 function finish(){
   try { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch(e){}
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){}
-  if (mode === "santa") {                 // 산타 영상은 끝나도 팝업 없이 마지막 장면에서 멈춤
+  if (mode === "santa") {                 // 산타 영상 뒤에는 잠시 멈췄다가 팝업이 천천히 올라옴
     clearTimeout(endTimer);
-    $("skip").textContent = "초대장 다시 보기";
-    $("skip").classList.add("show");
+    if (slowTimer) return;
+    slowTimer = setTimeout(() => { slowTimer = null; $("sheet").classList.add("slow"); $("backdrop").classList.add("slow"); showInvite(); }, 1200);
     return;
   }
   showInvite();
@@ -487,6 +489,10 @@ const SANTA = { src: "santa.mp4", poster: "santa.jpg" };
 function playClip(c){
   hideInvite(); shown = false; clearTimeout(endTimer);
   mode = (c === SANTA) ? "santa" : "main"; $("skip").classList.remove("show");
+  clearTimeout(slowTimer); slowTimer = null; $("sheet").classList.remove("slow"); $("backdrop").classList.remove("slow");
+  document.querySelector(".frame").style.backgroundImage = "url(" + c.poster + ")";
+  v.style.opacity = "0";                                   // 이전 영상(예수님) 장면이 비치지 않게 숨김
+  v.addEventListener("playing", () => { v.style.opacity = "1"; }, { once: true });
   const abs = new URL(c.src, location.href).href;
   if (v.currentSrc !== abs && v.src !== abs) { v.poster = c.poster; v.src = c.src; v.load(); }
   else v.currentTime = 0;
