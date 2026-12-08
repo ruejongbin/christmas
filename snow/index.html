@@ -452,9 +452,16 @@ function play(){
   if (p && p.catch) p.catch(e => { if (e && e.name === "NotAllowedError") $("tap").classList.add("show"); });
 }
 // 영상 끝 → 팝업 (폰에서 놓치지 않도록 여러 겹)
+let mode = "main";   // main = 예수님 영상, santa = X 누른 뒤 산타 영상
 function finish(){
   try { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch(e){}
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){}
+  if (mode === "santa") {                 // 산타 영상은 끝나도 팝업 없이 마지막 장면에서 멈춤
+    clearTimeout(endTimer);
+    $("skip").textContent = "초대장 다시 보기";
+    $("skip").classList.add("show");
+    return;
+  }
   showInvite();
 }
 v.addEventListener("ended", finish);
@@ -472,13 +479,14 @@ v.addEventListener("playing", () => $("tap").classList.remove("show"));
 v.addEventListener("error", () => setTimeout(showInvite, 600)); // 영상이 안 열려도 초대장은 보이게
 
 $("tap").onclick = () => { $("tap").classList.remove("show"); play(); };
-$("skip").onclick = () => { v.pause(); try{ v.currentTime = v.duration - 0.05; }catch(e){} showInvite(); };
+$("skip").onclick = () => { mode = "main"; v.pause(); try{ v.currentTime = v.duration - 0.05; }catch(e){} showInvite(); };
 $("close").onclick = () => playClip(SANTA);   // X → 산타 영상
 $("backdrop").onclick = hideInvite;
 const MAIN = { src: "../invite.mp4", poster: "../poster.jpg" };
 const SANTA = { src: "../santa.mp4", poster: "../santa.jpg" };
 function playClip(c){
   hideInvite(); shown = false; clearTimeout(endTimer);
+  mode = (c === SANTA) ? "santa" : "main"; $("skip").classList.remove("show");
   const abs = new URL(c.src, location.href).href;
   if (v.currentSrc !== abs && v.src !== abs) { v.poster = c.poster; v.src = c.src; v.load(); }
   else v.currentTime = 0;
