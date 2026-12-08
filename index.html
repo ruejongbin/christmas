@@ -473,9 +473,18 @@ v.addEventListener("error", () => setTimeout(showInvite, 600)); // 영상이 안
 
 $("tap").onclick = () => { $("tap").classList.remove("show"); play(); };
 $("skip").onclick = () => { v.pause(); try{ v.currentTime = v.duration - 0.05; }catch(e){} showInvite(); };
-$("close").onclick = () => replay();
+$("close").onclick = () => playClip(SANTA);   // X → 산타 영상
 $("backdrop").onclick = hideInvite;
-function replay(){ hideInvite(); shown = false; clearTimeout(endTimer); v.currentTime = 0; play(); }
+const MAIN = { src: "invite.mp4", poster: "poster.jpg" };
+const SANTA = { src: "santa.mp4", poster: "santa.jpg" };
+function playClip(c){
+  hideInvite(); shown = false; clearTimeout(endTimer);
+  const abs = new URL(c.src, location.href).href;
+  if (v.currentSrc !== abs && v.src !== abs) { v.poster = c.poster; v.src = c.src; v.load(); }
+  else v.currentTime = 0;
+  play();
+}
+function replay(){ playClip(MAIN); }
 $("again").onclick = replay;
 
 // 두 번째 방문이면 건너뛰기 버튼
