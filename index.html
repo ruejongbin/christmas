@@ -356,7 +356,7 @@ const INVITE = {
   date:    "2026-12-20",              // 캘린더용 날짜 (YYYY-MM-DD)
   start:   "11:00",                   // 시작 시간 (24시간)
   minutes: 240,                       // 11시 ~ 15시
-  calTitle:"예수소망교회 성탄절 음악회",  // 캘린더에 들어갈 일정 제목
+  calTitle:"예수소망교회 음악회",  // 캘린더에 들어갈 일정 제목
   whenLabel: "12월 20일 (일) 오전 11시",
   venue:   "예수소망교회",
   address: "",                        // 비우면 안 보임
@@ -399,21 +399,29 @@ function makeFlake(top){
 }
 resize(); addEventListener("resize", resize);
 for (let i = 0; i < 160; i++) flakes.push(makeFlake(false));
+// 눈은 항상 내림 (폰의 '동작 줄이기' 설정이 켜져 있으면 더 천천히)
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-function tick(){
+const speed = reduce ? 0.5 : 1;
+let last = performance.now();
+function tick(now){
+  now = now || performance.now();
+  const k = Math.min((now - last) / 16.7, 3) * speed; last = now;   // 프레임이 느려도 같은 속도
   cx.clearRect(0,0,W,H);
   const n = Math.floor(flakes.length * intensity);
   for (let i = 0; i < n; i++){
     const f = flakes[i];
-    f.y += f.vy; f.sway += .012; f.x += Math.sin(f.sway) * f.sw * .5;
+    f.y += f.vy * k; f.sway += .012 * k; f.x += Math.sin(f.sway) * f.sw * .5 * k;
     if (f.y > H + 10) Object.assign(f, makeFlake(true));
     cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283);
     cx.fillStyle = "rgba(255,255,255,.92)"; cx.fill();
     if (f.r > 3){ cx.lineWidth = 1.2; cx.strokeStyle = "rgba(43,32,26,.55)"; cx.stroke(); }
   }
-  if (!reduce) requestAnimationFrame(tick);
+  requestAnimationFrame(tick);
 }
-tick();
+requestAnimationFrame(tick);
+// 다른 앱 갔다 오거나 화면이 꺼졌다 켜지면 시간 다시 맞춤
+document.addEventListener("visibilitychange", () => { last = performance.now(); });
+addEventListener("orientationchange", () => setTimeout(resize, 200));
 
 // ---------- 재생 → 팝업 ----------
 let shown = false;
