@@ -402,10 +402,10 @@ for (let i = 0; i < 160; i++) flakes.push(makeFlake(false));
 // 눈은 항상 내림 (폰의 '동작 줄이기' 설정이 켜져 있으면 더 천천히)
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const speed = reduce ? 0.5 : 1;
-let last = performance.now();
-function tick(now){
-  now = now || performance.now();
-  const k = Math.min((now - last) / 16.7, 3) * speed; last = now;   // 프레임이 느려도 같은 속도
+let last = performance.now(), lastFrame = 0;
+function step(){
+  const now = performance.now();
+  const k = Math.min((now - last) / 16.7, 3) * speed; last = now; lastFrame = now;   // 프레임이 느려도 같은 속도
   cx.clearRect(0,0,W,H);
   const n = Math.floor(flakes.length * intensity);
   for (let i = 0; i < n; i++){
@@ -416,9 +416,11 @@ function tick(now){
     cx.fillStyle = "rgba(255,255,255,.92)"; cx.fill();
     if (f.r > 3){ cx.lineWidth = 1.2; cx.strokeStyle = "rgba(43,32,26,.55)"; cx.stroke(); }
   }
-  requestAnimationFrame(tick);
 }
-requestAnimationFrame(tick);
+function loop(){ try { step(); } catch(e){} requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+// 안전장치: 어떤 폰/카톡 화면에서 애니메이션 신호가 멈추면 타이머로 계속 내리게 함
+setInterval(() => { if (performance.now() - lastFrame > 120) { try { step(); } catch(e){} } }, 33);
 // 다른 앱 갔다 오거나 화면이 꺼졌다 켜지면 시간 다시 맞춤
 document.addEventListener("visibilitychange", () => { last = performance.now(); });
 addEventListener("orientationchange", () => setTimeout(resize, 200));
