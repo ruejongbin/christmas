@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>성탄 음악회에 초대합니다</title>
+<meta name="claude:search" content="성탄 음악회 영상 초대장 웹페이지. 문 뒤에서 선물을 내미는 짧은 영상이 재생되고, 끝나면 날짜와 장소를 알려주는 초대 카드가 올라온다. 크림색 바탕에 손그림 나무와 오너먼트, 눈이 내리는 크리스마스 카드 느낌.">
+
+<!-- 링크 미리보기 (카카오톡 등). GitHub Pages 주소가 정해지면 og:url, og:image를 실제 주소로 바꿔 주세요. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="성탄 음악회에 초대합니다">
+<meta property="og:description" content="문을 열어 보세요. 작은 선물이 기다리고 있어요.">
+<meta property="og:image" content="https://YOUR-ID.github.io/YOUR-REPO/og.jpg">
+<meta property="og:url" content="https://YOUR-ID.github.io/YOUR-REPO/">
+<meta name="theme-color" content="#f7efe1">
+<!-- 보안: 이 페이지가 불러올 수 있는 곳을 꼭 필요한 곳으로만 제한 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --cream:#f7efe1;
+    --paper:#fffaf1;
+    --ink:#2b201a;
+    --red:#c8342b;
+    --red-deep:#9e1f1d;
+    --green:#2f7a45;
+    --green-deep:#1f5a33;
+    --gold:#e2b23f;
+    --snow:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:"Gaegu",system-ui,-apple-system,sans-serif;font-weight:700;
+    overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+    overscroll-behavior:none;
+  }
+  /* 종이 결 */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+    background-image:radial-gradient(rgba(120,90,60,.10) 1px,transparent 1px),radial-gradient(rgba(120,90,60,.06) 1px,transparent 1px);
+    background-size:7px 7px,13px 13px;background-position:0 0,3px 5px;
+  }
+
+  /* ---------- 장식 (손그림 느낌, 직접 그린 SVG) ---------- */
+  .scene{position:fixed;inset:0;z-index:1;pointer-events:none}
+  .scene svg{position:absolute;overflow:visible}
+  .hill{left:-4%;width:108%;bottom:-2px;height:auto}
+  .field{left:0;width:100%;bottom:0;height:calc(10vh + 92px)}
+  .side-left{left:max(-40px,calc(50% - var(--frame-w)/2 - 330px));bottom:10vh;width:300px}
+  .side-right{right:max(-40px,calc(50% - var(--frame-w)/2 - 330px));bottom:8vh;width:300px}
+  .ornament{width:120px;top:12vh;right:max(10px,calc(50% - var(--frame-w)/2 - 190px))}
+  .ornament.l{right:auto;left:max(10px,calc(50% - var(--frame-w)/2 - 170px));top:26vh;width:92px}
+  .swing{transform-origin:50% 0;animation:swing 5s ease-in-out infinite}
+  @keyframes swing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  @media (max-width:760px){
+    .side-left,.side-right,.ornament{display:none}
+  }
+
+  /* ---------- 영상 프레임 ---------- */
+  .stage{
+    position:relative;z-index:2;height:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 64px);
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:"Jua",sans-serif;font-size:17px;letter-spacing:.06em;
+    background:var(--gold);border:2.5px solid var(--ink);border-radius:999px;
+    padding:3px 16px 4px;margin-bottom:10px;box-shadow:2px 2px 0 var(--ink);
+    transform:rotate(-1.5deg);
+  }
+  .frame{
+    position:relative;
+    width:var(--frame-w);aspect-ratio:9/16;
+    border:3px solid var(--ink);border-radius:22px;overflow:hidden;
+    background:#8f1414 url(poster.jpg) center/cover;
+    box-shadow:5px 6px 0 var(--ink);
+  }
+  :root{--frame-w:min(100vw - 28px, (100svh - 140px) * 9 / 16, 460px)}
+  @supports not (height:100svh){:root{--frame-w:min(100vw - 28px, (100vh - 140px) * 9 / 16, 460px)}}
+  video{display:block;width:100%;height:100%;object-fit:cover}
+
+  /* 자동재생이 막혔을 때 */
+  .tap{
+    position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;
+    padding-bottom:18%;gap:14px;border:0;cursor:pointer;
+    background:linear-gradient(to top,rgba(43,32,26,.55),rgba(43,32,26,0) 55%);color:#fff;font:inherit;
+  }
+  .tap.show{display:flex}
+  .tap .pill{
+    font-family:"Jua",sans-serif;font-weight:400;font-size:19px;color:var(--ink);
+    background:var(--paper);border:2.5px solid var(--ink);border-radius:999px;padding:12px 24px;
+    box-shadow:3px 3px 0 var(--ink);animation:bob 1.6s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+  .skip{
+    position:absolute;z-index:3;left:50%;transform:translateX(-50%);
+    bottom:calc(env(safe-area-inset-bottom) + 18px);
+    font:inherit;font-size:14px;color:var(--ink);background:var(--paper);
+    border:2px solid var(--ink);border-radius:999px;padding:7px 16px;cursor:pointer;
+    opacity:0;pointer-events:none;transition:opacity .4s;
+  }
+  .skip.show{opacity:1;pointer-events:auto}
+
+  /* ---------- 눈 ---------- */
+  #snow{position:fixed;inset:0;z-index:4;pointer-events:none}
+
+  /* ---------- 초대 팝업 ---------- */
+  .backdrop{
+    position:fixed;inset:0;z-index:5;background:rgba(43,32,26,.42);
+    opacity:0;pointer-events:none;transition:opacity .5s;
+  }
+  .backdrop.show{opacity:1;pointer-events:auto}
+  .sheet{
+    position:fixed;z-index:6;left:50%;bottom:0;
+    width:min(100%,440px);transform:translate(-50%,110%);
+    transition:transform .75s cubic-bezier(.2,1.25,.35,1);
+    padding:0 10px calc(env(safe-area-inset-bottom) + 10px);
+  }
+  .sheet.show{transform:translate(-50%,0)}
+  @media (min-width:761px){
+    .sheet{bottom:50%;transform:translate(-50%,calc(50% + 100vh))}
+    .sheet.show{transform:translate(-50%,50%)}
+  }
+  .card{
+    position:relative;background:var(--paper);
+    border:3px solid var(--ink);border-radius:26px;
+    padding:34px 22px 20px;box-shadow:5px 6px 0 var(--ink);
+    max-height:calc(100svh - 50px);overflow:auto;
+  }
+  .wrap{position:relative;padding-top:22px}
+  .snowcap{position:absolute;z-index:2;left:6px;top:0;width:calc(100% - 12px);height:44px;pointer-events:none}
+  .close{
+    position:absolute;top:26px;right:12px;width:36px;height:36px;border-radius:50%;
+    border:2px solid var(--ink);background:var(--paper);font-size:18px;line-height:1;cursor:pointer;color:var(--ink);
+  }
+  .eyebrow{
+    font-family:"Gaegu",cursive;font-size:22px;color:var(--red);text-align:center;letter-spacing:.04em;
+  }
+  h1{
+    font-family:"Jua",sans-serif;font-weight:400;letter-spacing:.01em;font-size:clamp(34px,10vw,44px);
+    text-align:center;line-height:1.25;margin:2px 0 16px;word-break:keep-all;
+  }
+  .rows{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+  .row{
+    display:flex;gap:12px;align-items:flex-start;
+    background:#fff;border:2px solid var(--ink);border-radius:16px;padding:12px 14px;
+  }
+  .row svg{flex:none;width:30px;height:30px;margin-top:1px}
+  .row .k{font-size:16px;opacity:.65}
+  .row .v{font-family:"Jua",sans-serif;font-weight:400;font-size:21px;line-height:1.35;word-break:keep-all}
+  .row .s{font-size:14px;opacity:.8;margin-top:2px;word-break:keep-all}
+  .msg{
+    font-family:"Jua",sans-serif;font-weight:400;font-size:19px;line-height:1.6;text-align:center;
+    margin:2px 4px 18px;word-break:keep-all;white-space:pre-line;
+  }
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    font:inherit;font-family:"Jua",sans-serif;font-weight:400;font-size:19px;text-decoration:none;
+    color:#fff;background:var(--red);border:2.5px solid var(--ink);border-radius:16px;
+    padding:14px 12px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;
+    transition:transform .08s,box-shadow .08s;
+  }
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .btn.green{background:var(--green)}
+  .btn.paper{background:var(--paper);color:var(--ink)}
+  .btns2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .again{
+    display:block;margin:14px auto 2px;background:none;border:0;font:inherit;font-size:17px;
+    color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.75;
+  }
+  .contact{text-align:center;font-size:13px;opacity:.7;margin-top:8px}
+
+  .toast{
+    position:fixed;z-index:9;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);
+    transform:translate(-50%,20px);opacity:0;transition:.3s;
+    background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (prefers-reduced-motion:reduce){
+    .swing,.tap .pill{animation:none}
+    .sheet{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- 손그림 흔들림 필터 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+  <symbol id="pine" viewBox="0 0 100 150">
+    <g stroke="#2b201a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="44" y="124" width="12" height="20" fill="#8a5a3b"/>
+      <path d="M50 70 L88 128 Q50 136 12 128 Z" fill="#2f7a45"/>
+      <path d="M50 40 L80 96 Q50 104 20 96 Z" fill="#2f7a45"/>
+      <path d="M50 8 L72 62 Q50 70 28 62 Z" fill="#2f7a45"/>
+      <path d="M22 96 q8 -9 16 -2 q6 -8 12 -1 q7 -8 13 -1 q8 -7 17 4 Q50 104 22 96Z" fill="#fff"/>
+      <path d="M14 127 q9 -10 18 -2 q8 -9 16 -1 q9 -9 17 -1 q10 -8 23 5 Q50 136 14 127Z" fill="#fff"/>
+      <path d="M30 62 q6 -8 12 -2 q5 -7 10 0 q6 -7 12 -1 q5 -3 8 3 Q50 70 30 62Z" fill="#fff"/>
+      <path d="M44 14 q6 -10 12 0 l-6 -10Z" fill="#fff"/>
+    </g>
+  </symbol>
+  <symbol id="lamp" viewBox="0 0 60 220">
+    <g stroke="#2b201a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="26" y="60" width="8" height="150" fill="#2b201a"/>
+      <rect x="18" y="204" width="24" height="10" rx="2" fill="#2b201a"/>
+      <path d="M16 30 L44 30 L40 58 L20 58 Z" fill="#f6d77a"/>
+      <path d="M12 30 L30 14 L48 30 Z" fill="#2b201a"/>
+      <path d="M16 58 h28 v6 h-28z" fill="#2b201a"/>
+      <path d="M30 6 v8" />
+      <path d="M30 86 l-14 -8 v16 z M30 86 l14 -8 v16 z" fill="#c8342b"/>
+      <path d="M30 86 l-6 18 M30 86 l6 18" fill="none" stroke="#c8342b" stroke-width="4"/>
+      <circle cx="30" cy="86" r="4" fill="#c8342b"/>
+    </g>
+  </symbol>
+  <symbol id="gift" viewBox="0 0 60 56">
+    <g stroke="#2b201a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="6" y="18" width="48" height="34" rx="2" fill="#c8342b"/>
+      <rect x="2" y="12" width="56" height="10" rx="2" fill="#c8342b"/>
+      <path d="M30 12 v40" stroke="#e2b23f" stroke-width="6"/>
+      <path d="M30 12 v40" fill="none"/>
+      <path d="M30 12 q-14 -14 -16 -4 q0 6 16 4 q14 -14 16 -4 q0 6 -16 4z" fill="#e2b23f"/>
+    </g>
+  </symbol>
+</svg>
+
+<div class="scene" aria-hidden="true">
+  <!-- 뒤쪽 눈밭 (화면 끝까지 이어짐) -->
+  <svg class="field" viewBox="0 0 1000 100" preserveAspectRatio="none" filter="url(#wobble)">
+    <path d="M-10 22 C80 6 170 4 260 16 S430 30 520 18 S700 2 800 12 S940 26 1010 14 L1010 110 L-10 110Z" fill="#fff"/>
+    <path d="M-10 22 C80 6 170 4 260 16 S430 30 520 18 S700 2 800 12 S940 26 1010 14" fill="none" stroke="#2b201a" stroke-width="3" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <!-- 왼쪽 숲 (데스크톱) -->
+  <svg class="side-left" viewBox="0 0 300 260" filter="url(#wobble)">
+    
+    <use href="#pine" x="20" y="40" width="110" height="165"/>
+    <use href="#pine" x="110" y="10" width="130" height="195"/>
+    <use href="#pine" x="210" y="90" width="80" height="120"/>
+    <use href="#gift" x="80" y="190" width="40" height="38"/>
+  </svg>
+  <!-- 오른쪽 숲 (데스크톱) -->
+  <svg class="side-right" viewBox="0 0 300 260" filter="url(#wobble)">
+    
+    <use href="#lamp" x="20" y="20" width="56" height="205"/>
+    <use href="#pine" x="90" y="50" width="100" height="150"/>
+    <use href="#pine" x="170" y="20" width="120" height="180"/>
+    <use href="#gift" x="150" y="186" width="44" height="40"/>
+  </svg>
+  <!-- 오너먼트 -->
+  <svg class="ornament" viewBox="0 0 120 150" filter="url(#wobble)">
+    <g class="swing">
+      <path d="M60 0 v20" stroke="#2b201a" stroke-width="3"/>
+      <rect x="48" y="18" width="24" height="16" rx="3" fill="#e2b23f" stroke="#2b201a" stroke-width="3"/>
+      <circle cx="60" cy="86" r="52" fill="#fff" stroke="#2b201a" stroke-width="3"/>
+      <path d="M14 70 Q60 52 106 70" fill="none" stroke="#c8342b" stroke-width="7"/>
+      <path d="M12 98 Q60 116 108 98" fill="none" stroke="#2f7a45" stroke-width="7"/>
+      <path d="M60 64 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1z" fill="#e2b23f" stroke="#2b201a" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>
+  </svg>
+  <svg class="ornament l" viewBox="0 0 120 150" filter="url(#wobble)">
+    <g class="swing" style="animation-delay:-2s">
+      <path d="M60 0 v20" stroke="#2b201a" stroke-width="3"/>
+      <rect x="48" y="18" width="24" height="16" rx="3" fill="#e2b23f" stroke="#2b201a" stroke-width="3"/>
+      <circle cx="60" cy="86" r="52" fill="#c8342b" stroke="#2b201a" stroke-width="3"/>
+      <circle cx="40" cy="70" r="6" fill="#fff"/><circle cx="74" cy="60" r="5" fill="#fff"/><circle cx="82" cy="98" r="6" fill="#fff"/><circle cx="48" cy="108" r="5" fill="#fff"/><circle cx="62" cy="86" r="4" fill="#fff"/>
+    </g>
+  </svg>
+  <!-- 아래 눈 언덕 -->
+  <svg class="hill" viewBox="0 0 1000 140" preserveAspectRatio="xMidYMax slice" filter="url(#wobble)">
+    <path d="M0 70 Q120 30 260 62 T520 58 T780 66 T1000 46 L1000 160 L0 160Z" fill="#fff"/><path d="M-20 74 Q0 66 0 70 Q120 30 260 62 T520 58 T780 66 T1000 46 L1020 42" fill="none" stroke="#2b201a" stroke-width="3"/>
+    <path d="M0 108 Q180 82 360 104 T720 98 T1000 92" fill="none" stroke="#2b201a" stroke-width="2" opacity=".25"/>
+    <use href="#pine" x="18" y="0" width="56" height="84"/>
+    <use href="#pine" x="62" y="20" width="40" height="60"/>
+    <use href="#gift" x="104" y="58" width="26" height="24"/>
+    <use href="#pine" x="900" y="-6" width="58" height="87"/>
+    <use href="#pine" x="866" y="20" width="38" height="57"/>
+    <use href="#gift" x="836" y="54" width="26" height="24"/>
+  </svg>
+</div>
+
+<main class="stage">
+  <div class="badge">✦ MERRY CHRISTMAS ✦</div>
+  <div class="frame">
+    <video id="v" src="invite.mp4" poster="poster.jpg" muted playsinline webkit-playsinline autoplay preload="auto" disablepictureinpicture></video>
+    <button class="tap" id="tap" aria-label="영상 재생">
+      <span class="pill">🎁 탭해서 열어보기</span>
+    </button>
+  </div>
+</main>
+<button class="skip" id="skip">초대장 바로 보기</button>
+
+<canvas id="snow"></canvas>
+
+<div class="backdrop" id="backdrop"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="t">
+  <div class="wrap">
+  <svg class="snowcap" viewBox="0 0 440 60" preserveAspectRatio="none" aria-hidden="true" filter="url(#wobble)">
+      <path d="M8 58 Q4 34 24 30 Q30 10 56 18 Q72 2 98 16 Q118 6 138 20 Q160 8 182 22 Q206 6 230 20 Q252 4 276 18 Q298 8 318 22 Q342 6 364 20 Q388 10 404 26 Q432 28 432 58" fill="#fff" stroke="#2b201a" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+  <div class="card">
+    <button class="close" id="close" aria-label="닫기">✕</button>
+
+    <p class="eyebrow">You're invited!</p>
+    <h1 id="t"></h1>
+
+    <div class="rows">
+      <div class="row">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#2b201a" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="7" width="24" height="21" rx="3" fill="#fff"/><path d="M4 13h24" /><rect x="4" y="7" width="24" height="6" rx="3" fill="#c8342b"/><path d="M10 4v6M22 4v6" stroke-linecap="round"/><circle cx="16" cy="20.5" r="3" fill="#2f7a45"/></g></svg>
+        <div><div class="k">날짜 · 시간</div><div class="v" id="when"></div></div>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#2b201a" stroke-width="2.4" stroke-linejoin="round"><path d="M16 29s-9-9.4-9-16a9 9 0 0 1 18 0c0 6.6-9 16-9 16z" fill="#c8342b"/><circle cx="16" cy="13" r="3.4" fill="#fff"/></g></svg>
+        <div><div class="k">장소</div><div class="v" id="venue"></div><div class="s" id="addr"></div></div>
+      </div>
+    </div>
+
+    <p class="msg" id="msg"></p>
+
+    <a class="btn" id="map" target="_blank" rel="noopener">지도로 길찾기</a>
+    <div class="btns2">
+      <button class="btn green" id="cal">캘린더에 저장</button>
+      <button class="btn paper" id="share">링크 복사</button>
+    </div>
+    <p class="contact" id="contact"></p>
+    <button class="again" id="again">↺ 영상 다시 보기</button>
+  </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   여기만 고치면 됩니다 — 음악회 정보
+   ========================================================= */
+const INVITE = {
+  title:   "성탄절 음악회",
+  date:    "2026-12-20",              // 캘린더용 날짜 (YYYY-MM-DD)
+  start:   "11:00",                   // 시작 시간 (24시간)
+  minutes: 90,                        // 공연 길이(분), 캘린더용
+  whenLabel: "12월 20일 (일) 오전 11시",
+  venue:   "예수소망교회",
+  address: "",                        // 비우면 안 보임
+  mapUrl:  "https://naver.me/F9NUdRPL", // 네이버 지도 공유 링크
+  message: "따뜻한 음악과 함께\n성탄의 기쁨을 나누고 싶어요.\n소중한 당신을 초대합니다.",
+  contact: "",                        // 예: 문의 010-0000-0000 (비우면 안 보임)
+    siteUrl: ""                         // GitHub Pages 주소. 비우면 지금 열린 주소를 씀
+};
+/* ========================================================= */
+
+const $ = id => document.getElementById(id);
+const v = $("v");
+
+
+// 팝업 내용 채우기
+$("t").textContent = INVITE.title;
+$("when").textContent = INVITE.whenLabel;
+$("venue").textContent = INVITE.venue;
+$("addr").textContent = INVITE.address;
+$("msg").textContent = INVITE.message;
+if (INVITE.contact) $("contact").textContent = INVITE.contact;
+if (!INVITE.address) $("addr").style.display = "none";
+$("map").href = INVITE.mapUrl || ("https://map.naver.com/p/search/" + encodeURIComponent((INVITE.venue + " " + INVITE.address).trim()));
+const SITE = INVITE.siteUrl || location.href.split("#")[0];
+
+// ---------- 눈 ----------
+const cv = $("snow"), cx = cv.getContext("2d");
+let W, H, DPR, flakes = [], intensity = 0.55;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  cv.style.width = W + "px"; cv.style.height = H + "px";
+  cx.setTransform(DPR,0,0,DPR,0,0);
+}
+function makeFlake(top){
+  const r = Math.random() < .12 ? 3 + Math.random()*2.5 : 1.2 + Math.random()*2.2;
+  return { x: Math.random()*W, y: top ? -10 : Math.random()*H, r,
+           vy: .35 + r*.22 + Math.random()*.3, sway: Math.random()*6.28, sw: .4 + Math.random()*.9 };
+}
+resize(); addEventListener("resize", resize);
+for (let i = 0; i < 160; i++) flakes.push(makeFlake(false));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function tick(){
+  cx.clearRect(0,0,W,H);
+  const n = Math.floor(flakes.length * intensity);
+  for (let i = 0; i < n; i++){
+    const f = flakes[i];
+    f.y += f.vy; f.sway += .012; f.x += Math.sin(f.sway) * f.sw * .5;
+    if (f.y > H + 10) Object.assign(f, makeFlake(true));
+    cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283);
+    cx.fillStyle = "rgba(255,255,255,.92)"; cx.fill();
+    if (f.r > 3){ cx.lineWidth = 1.2; cx.strokeStyle = "rgba(43,32,26,.55)"; cx.stroke(); }
+  }
+  if (!reduce) requestAnimationFrame(tick);
+}
+tick();
+
+// ---------- 재생 → 팝업 ----------
+let shown = false;
+function showInvite(){
+  if (shown) return; shown = true;
+  intensity = 1;
+  $("skip").classList.remove("show");
+  $("backdrop").classList.add("show");
+  $("sheet").classList.add("show");
+  try { localStorage.setItem("invite_seen", "1"); } catch(e){}
+}
+function hideInvite(){
+  $("backdrop").classList.remove("show");
+  $("sheet").classList.remove("show");
+  intensity = .55;
+}
+function play(){
+  const p = v.play();
+  if (p && p.catch) p.catch(e => { if (e && e.name === "NotAllowedError") $("tap").classList.add("show"); });
+}
+// 영상 끝 → 팝업 (폰에서 놓치지 않도록 여러 겹)
+function finish(){
+  try { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch(e){}
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){}
+  showInvite();
+}
+v.addEventListener("ended", finish);
+v.addEventListener("webkitendfullscreen", () => { if (v.ended || (v.duration && v.currentTime >= v.duration - 0.3)) showInvite(); });
+v.addEventListener("pause", () => { if (v.duration && v.currentTime >= v.duration - 0.3) finish(); });
+// 마지막 안전장치: 재생이 시작되면 남은 시간 뒤에 무조건 팝업
+let endTimer = null;
+v.addEventListener("playing", () => {
+  clearTimeout(endTimer);
+  const left = (isFinite(v.duration) && v.duration > 0 ? v.duration - v.currentTime : 6) * 1000;
+  endTimer = setTimeout(() => { if (!shown) finish(); }, left + 700);
+});
+v.addEventListener("timeupdate", () => { if (v.duration && v.currentTime >= v.duration - 0.15) finish(); });
+v.addEventListener("playing", () => $("tap").classList.remove("show"));
+v.addEventListener("error", () => setTimeout(showInvite, 600)); // 영상이 안 열려도 초대장은 보이게
+
+$("tap").onclick = () => { $("tap").classList.remove("show"); play(); };
+$("skip").onclick = () => { v.pause(); try{ v.currentTime = v.duration - 0.05; }catch(e){} showInvite(); };
+$("close").onclick = () => replay();
+$("backdrop").onclick = hideInvite;
+function replay(){ hideInvite(); shown = false; clearTimeout(endTimer); v.currentTime = 0; play(); }
+$("again").onclick = replay;
+
+// 두 번째 방문이면 건너뛰기 버튼
+try { if (localStorage.getItem("invite_seen")) setTimeout(() => { if (!shown) $("skip").classList.add("show"); }, 1200); } catch(e){}
+
+play();
+// 자동재생이 조용히 멈춰 있으면 탭 버튼을 보여줌
+setTimeout(() => { if (v.paused && !shown && v.currentTime === 0) $("tap").classList.add("show"); }, 1800);
+
+// ---------- 캘린더 ----------
+// 아이폰: 아이폰 캘린더에 추가 / 안드로이드: 구글 캘린더 앱에 추가
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function calTimes(){
+  const [y,m,d] = INVITE.date.split("-").map(Number);
+  const [hh,mm] = INVITE.start.split(":").map(Number);
+  const s = new Date(Date.UTC(y, m-1, d, hh - 9, mm));        // 한국 시간 → UTC
+  const e = new Date(s.getTime() + INVITE.minutes * 60000);
+  const fmt = t => t.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+  return [fmt(s), fmt(e)];
+}
+const LOC = (INVITE.venue + " " + INVITE.address).trim();
+const DESC = INVITE.message.replace(/\n/g," ") + " " + (INVITE.mapUrl || "");
+$("cal").onclick = () => {
+  const [s, e] = calTimes();
+  if (isIOS) {
+    location.href = "concert.ics";            // 아이폰: 캘린더 추가 화면
+  } else {
+    const u = "https://calendar.google.com/calendar/render?action=TEMPLATE"
+      + "&text=" + encodeURIComponent(INVITE.title)
+      + "&dates=" + s + "/" + e
+      + "&location=" + encodeURIComponent(LOC)
+      + "&details=" + encodeURIComponent(DESC);
+    const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+};
+
+// ---------- 공유 ----------
+function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 1800); }
+// 링크 복사
+$("share").onclick = async () => {
+  try { await navigator.clipboard.writeText(SITE); return toast("초대장 링크를 복사했어요"); } catch(e){}
+  const t = document.createElement("textarea");
+  t.value = SITE; t.setAttribute("readonly",""); t.style.cssText = "position:fixed;opacity:0;top:0";
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, 99999);
+  let ok = false; try { ok = document.execCommand("copy"); } catch(e){}
+  t.remove();
+  toast(ok ? "초대장 링크를 복사했어요" : SITE);
+};
+</script>
+</body>
+</html>
