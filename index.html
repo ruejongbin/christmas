@@ -10,8 +10,15 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="성탄 음악회에 초대합니다">
 <meta property="og:description" content="문을 열어 보세요. 작은 선물이 기다리고 있어요.">
-<meta property="og:image" content="https://YOUR-ID.github.io/YOUR-REPO/og.jpg">
-<meta property="og:url" content="https://YOUR-ID.github.io/YOUR-REPO/">
+<meta property="og:image" content="https://ruejongbin.github.io/christmas/og.jpg">
+<meta property="og:image:secure_url" content="https://ruejongbin.github.io/christmas/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ruejongbin.github.io/christmas/og.jpg">
+<meta property="og:url" content="https://ruejongbin.github.io/christmas/">
 <meta name="theme-color" content="#f7efe1">
 <!-- 보안: 이 페이지가 불러올 수 있는 곳을 꼭 필요한 곳으로만 제한 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -348,7 +355,8 @@ const INVITE = {
   title:   "성탄절 음악회",
   date:    "2026-12-20",              // 캘린더용 날짜 (YYYY-MM-DD)
   start:   "11:00",                   // 시작 시간 (24시간)
-  minutes: 90,                        // 공연 길이(분), 캘린더용
+  minutes: 240,                       // 11시 ~ 15시
+  calTitle:"예수소망교회 성탄절 음악회",  // 캘린더에 들어갈 일정 제목
   whenLabel: "12월 20일 (일) 오전 11시",
   venue:   "예수소망교회",
   address: "",                        // 비우면 안 보임
@@ -476,10 +484,14 @@ const DESC = INVITE.message.replace(/\n/g," ") + " " + (INVITE.mapUrl || "");
 $("cal").onclick = () => {
   const [s, e] = calTimes();
   if (isIOS) {
-    location.href = "concert.ics";            // 아이폰: 캘린더 추가 화면
+    // 아이폰: 일정 파일을 열면 '캘린더에 추가' 화면이 뜸.
+    // 카톡 안 브라우저는 이 파일을 제대로 못 열어서 사파리로 넘겨서 엶.
+    const ics = new URL("concert.ics", SITE).href;
+    if (/KAKAOTALK/i.test(navigator.userAgent)) location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(ics);
+    else location.href = ics;
   } else {
     const u = "https://calendar.google.com/calendar/render?action=TEMPLATE"
-      + "&text=" + encodeURIComponent(INVITE.title)
+      + "&text=" + encodeURIComponent(INVITE.calTitle || INVITE.title)
       + "&dates=" + s + "/" + e
       + "&location=" + encodeURIComponent(LOC)
       + "&details=" + encodeURIComponent(DESC);
