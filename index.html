@@ -204,7 +204,7 @@
   .toast{
     position:fixed;z-index:9;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);
     transform:translate(-50%,20px);opacity:0;transition:.3s;
-    background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;pointer-events:none;
+    background:var(--ink);color:#fff;border-radius:16px;padding:10px 18px;font-size:15px;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;word-break:keep-all;
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -560,11 +560,14 @@ const DESC = INVITE.message.replace(/\n/g," ") + " " + (INVITE.mapUrl || "");
 $("cal").onclick = () => {
   const [s, e] = calTimes();
   if (isIOS) {
-    // 아이폰: 일정 파일을 열면 '캘린더에 추가' 화면이 뜸.
-    // 카톡 안 브라우저는 이 파일을 제대로 못 열어서 사파리로 넘겨서 엶.
-    const ics = new URL("concert.ics", SITE).href;
-    if (/KAKAOTALK/i.test(navigator.userAgent)) location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(ics);
-    else location.href = ics;
+    // 아이폰: 구독 창이 뜨는 일정 파일 대신, 캘린더 앱을 12월 20일 화면으로 바로 엶.
+    // 제목·시간은 미리 복사해 두니, 캘린더에서 + 누르고 제목칸에 붙여넣기만 하면 됨.
+    copyNow(INVITE.calTitle + " (12월 20일 오전 11시 ~ 오후 3시)");
+    const [y,m,d] = INVITE.date.split("-").map(Number);
+    const [hh,mm] = INVITE.start.split(":").map(Number);
+    const sec = (Date.UTC(y, m-1, d, hh - 9, mm) - Date.UTC(2001, 0, 1)) / 1000;  // 애플 캘린더 날짜 기준
+    toast("캘린더가 12월 20일로 열려요. + 누르고 제목에 붙여넣기 하세요", 4200);
+    setTimeout(() => { location.href = "calshow:" + sec; }, 250);
   } else {
     const u = "https://calendar.google.com/calendar/render?action=TEMPLATE"
       + "&text=" + encodeURIComponent(INVITE.calTitle || INVITE.title)
@@ -579,7 +582,16 @@ $("cal").onclick = () => {
 $("whenRow").onclick = () => $("cal").click();
 
 // ---------- 공유 ----------
-function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 1800); }
+function toast(t, ms){ const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), ms || 1800); }
+function copyNow(text){            // 버튼 누른 순간 바로 복사 (아이폰·카톡에서도 되는 방식)
+  const t = document.createElement("textarea");
+  t.value = text; t.setAttribute("readonly",""); t.style.cssText = "position:fixed;opacity:0;top:0";
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, 99999);
+  let ok = false; try { ok = document.execCommand("copy"); } catch(e){}
+  t.remove();
+  if (!ok && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+  return ok;
+}
 // 링크 복사
 $("share").onclick = async () => {
   try { await navigator.clipboard.writeText(SITE); return toast("초대장 링크를 복사했어요"); } catch(e){}
