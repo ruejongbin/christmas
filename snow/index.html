@@ -199,6 +199,7 @@
     color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.75;
   }
   .contact{text-align:center;font-size:13px;opacity:.7;margin-top:8px}
+  .credit{text-align:center;font-size:13px;opacity:.5;margin-top:6px;font-family:system-ui,sans-serif;font-weight:400}
 
   .toast{
     position:fixed;z-index:9;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);
@@ -319,6 +320,7 @@
   </div>
 </main>
 <button class="skip" id="skip">초대장 바로 보기</button>
+<audio id="bgm" src="../bgm.mp3" loop preload="none"></audio>
 
 <canvas id="snow"></canvas>
 
@@ -354,6 +356,7 @@
     </div>
     <p class="contact" id="contact"></p>
     <button class="again" id="again">↺ 영상 다시 보기</button>
+    <p class="credit">♪ Music: MokkaMusic – Christmas Evening · inaudio.org</p>
   </div>
   </div>
 </section>
@@ -489,6 +492,8 @@ v.addEventListener("error", () => setTimeout(showInvite, 600)); // 영상이 안
 let soundOn = false;
 function setSound(on){
   soundOn = on; v.muted = !on;
+  const bgm = $("bgm");                                  // 배경음악 (파일 자체를 잔잔하게 낮춰 둠)
+  if (on) { const p = bgm.play(); if (p && p.catch) p.catch(() => {}); } else bgm.pause();
   $("snd").textContent = on ? "🔊 소리 끄기" : "🔇 소리 켜기";
   $("snd").setAttribute("aria-pressed", on);
 }
@@ -518,6 +523,12 @@ function playClip(c){
 function replay(){ playClip(MAIN); }
 $("again").onclick = replay;
 
+// 다른 앱으로 나가면 음악 멈춤, 돌아오면 다시
+document.addEventListener("visibilitychange", () => {
+  const bgm = $("bgm");
+  if (document.hidden) bgm.pause();
+  else if (soundOn) { const p = bgm.play(); if (p && p.catch) p.catch(() => {}); }
+});
 // 두 번째 방문이면 건너뛰기 버튼
 try { if (localStorage.getItem("invite_seen")) setTimeout(() => { if (!shown) $("skip").classList.add("show"); }, 1200); } catch(e){}
 
