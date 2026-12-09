@@ -88,9 +88,8 @@
   .frame{
     position:relative;
     width:var(--frame-w);aspect-ratio:9/16;
-    border:3px solid var(--ink);border-radius:22px;overflow:hidden;
+    border-radius:22px;overflow:hidden;
     background:#8f1414 url(poster.jpg) center/cover;
-    box-shadow:5px 6px 0 var(--ink);
   }
   :root{--frame-w:min(100vw - 28px, (100svh - 140px) * 9 / 16, 460px)}
   @supports not (height:100svh){:root{--frame-w:min(100vw - 28px, (100vh - 140px) * 9 / 16, 460px)}}
