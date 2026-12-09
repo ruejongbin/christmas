@@ -321,6 +321,7 @@
 </main>
 <button class="skip" id="skip">초대장 바로 보기</button>
 <audio id="bgm" src="bgm.mp3" loop preload="none"></audio>
+<audio id="door" src="door.mp3" preload="auto"></audio>
 
 <canvas id="snow"></canvas>
 
@@ -446,6 +447,7 @@ addEventListener("orientationchange", () => setTimeout(resize, 200));
 let shown = false;
 function showInvite(){
   if (shown) return; shown = true;
+  if (soundOn) { const d = $("door"); d.muted = false; d.currentTime = 0; const p = d.play(); if (p && p.catch) p.catch(() => {}); }   // 초대장 뜰 때 문 소리
   intensity = 1;
   $("skip").classList.remove("show");
   $("backdrop").classList.add("show");
@@ -493,7 +495,13 @@ let soundOn = false;
 function setSound(on){
   soundOn = on; v.muted = !on;
   const bgm = $("bgm");                                  // 배경음악 (파일 자체를 잔잔하게 낮춰 둠)
-  if (on) { const p = bgm.play(); if (p && p.catch) p.catch(() => {}); } else bgm.pause();
+  if (on) {
+    const p = bgm.play(); if (p && p.catch) p.catch(() => {});
+    // 아이폰은 버튼을 누를 때 한 번 깨워 둔 소리만 나중에 낼 수 있어서, 문 소리를 미리 깨워 둠
+    const d = $("door"); d.muted = true;
+    const q = d.play(); const done = () => { d.pause(); d.currentTime = 0; d.muted = false; };
+    if (q && q.then) q.then(done).catch(done); else done();
+  } else bgm.pause();
   $("snd").textContent = on ? "🔊 소리 끄기" : "🔇 소리 켜기";
   $("snd").setAttribute("aria-pressed", on);
 }
