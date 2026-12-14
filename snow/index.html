@@ -191,10 +191,11 @@
   .btn.paper{background:var(--paper);color:var(--ink)}
   .btns2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   /* 초청 가수 */
-  .guest{display:flex;align-items:center;justify-content:center;gap:14px;margin:2px 0 16px}
+  .guest{display:flex;align-items:center;justify-content:center;gap:18px;margin:4px 0 16px}
   .guest p{margin:0}
-  .ph{flex:none;width:76px;height:76px;border-radius:50%;object-fit:cover;
-    border:2.5px solid var(--ink);box-shadow:0 0 0 3px var(--gold),0 0 0 5.5px var(--ink)}
+  .ph{flex:none;width:112px;height:auto;display:block;background:#fff;
+    padding:5px 5px 16px;border:2px solid var(--ink);border-radius:6px;
+    box-shadow:3px 3px 0 var(--ink);transform:rotate(-3deg)}   /* 사진 전체를 폴라로이드처럼 */
   .lab{font-family:"Gaegu",cursive;font-size:17px;color:var(--red);line-height:1}
   .nm{font-family:"Jua",sans-serif;font-size:22px;line-height:1.25;margin-top:2px!important}
   .mj{font-size:15px;opacity:.75;line-height:1.2}
@@ -356,7 +357,7 @@
     </div>
 
     <div class="guest">
-      <img class="ph" src="../guest.jpg" alt="초청 가수 안휘원" width="76" height="76">
+      <img class="ph" src="../guest.jpg" alt="초청 가수 안휘원" width="320" height="359">
       <div>
         <p class="lab">Special Guest</p>
         <p class="nm">안휘원</p>
