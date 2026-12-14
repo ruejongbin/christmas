@@ -364,7 +364,7 @@
   </div>
 </main>
 <button class="skip" id="skip">초대장 바로 보기</button>
-<audio id="bgm" src="bgm.mp3" loop preload="none"></audio>
+<audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
 <audio id="door" src="door.mp3" preload="auto"></audio>
 
 <canvas id="snow"></canvas>
@@ -659,6 +659,26 @@ function openGuest(e){ e.stopPropagation(); $("lb").hidden = false; }
 $("guestName").addEventListener("click", openGuest);
 $("guestName").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") openGuest(e); });
 $("lb").addEventListener("click", () => { $("lb").hidden = true; });
+// 배경음악은 처음부터: 바로 재생을 시도하고, 폰이 막으면 화면을 처음 만지는 순간 음악·소리가 켜짐
+let userMuted = false;
+$("snd").addEventListener("click", () => { if (!soundOn) userMuted = true; });
+(function autoSound(){
+  const bgm = $("bgm");
+  const p = bgm.play();
+  if (p && p.then) p.then(() => setSound(true)).catch(() => {
+    const first = () => {
+      ["pointerdown","touchstart","keydown"].forEach(t => removeEventListener(t, first, true));
+      if (!soundOn && !userMuted) setSound(true);
+    };
+    ["pointerdown","touchstart","keydown"].forEach(t => addEventListener(t, first, { capture: true, passive: true }));
+  });
+})();
+// 영상이 바뀌거나 X를 눌러도 배경음악은 끊기지 않게 (아이폰은 영상 소리가 나면 음악을 멈춰 버려서 바로 다시 틂)
+function keepMusic(){ const bgm = $("bgm"); if (soundOn && !document.hidden && bgm.paused) { const p = bgm.play(); if (p && p.catch) p.catch(() => {}); } }
+$("bgm").addEventListener("pause", () => setTimeout(keepMusic, 80));
+v.addEventListener("playing", keepMusic);
+v.addEventListener("loadstart", () => setTimeout(keepMusic, 120));
+$("close").addEventListener("click", () => setTimeout(keepMusic, 150));
 // 다른 앱으로 나가면 음악 멈춤, 돌아오면 다시
 document.addEventListener("visibilitychange", () => {
   const bgm = $("bgm");
