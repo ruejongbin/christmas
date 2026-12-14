@@ -506,27 +506,70 @@ function showInvite(){
   $("sheet").classList.add("show");
   try { localStorage.setItem("invite_seen", "1"); } catch(e){}
 }
-// ---------- 초대장 위: 눈 굴려서 눈사람 만들기 ----------
+// ---------- 초대장 위: 눈 굴려서 눈사람 만들기 + 친구 눈사람들과 트리 ----------
 const fx = $("fx"), fc = fx.getContext("2d");
 let fxRun = 0;
 function stopSnowman(){ fxRun++; fc.setTransform(1,0,0,1,0,0); fc.clearRect(0,0,fx.width,fx.height); }
 function startSnowman(){
   const id = ++fxRun, D = Math.min(devicePixelRatio || 1, 2);
-  const ROLL = 1600, DROP = 700, FACE = 500, START = 650;   // 초대장이 올라온 뒤 시작
-  let W, H, R, r, cx, base, t0 = null, puffs = [];
+  const ROLL = 1500, DROP = 650, FACE = 450, START = 650, POP = 480, GAP = 190;
+  let W, H, R, cx, base, t0 = null, puffs = [];
   const ease = t => 1 - Math.pow(1 - t, 3);
-  const back = t => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  const back = t => { t = Math.max(0, Math.min(1, t)); const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  // 나중에 퐁퐁 나타나는 친구들: 종류, 가로 위치(비율), 크기(주인공 대비), 목도리 색
+  const crew = [
+    { k: "tree", x: .07, s: 1.25 }, { k: "snow", x: .25, s: .78, c: "#2f7a45" },
+    { k: "snow", x: .75, s: .86, c: "#f2c14e" }, { k: "tree", x: .93, s: 1.05 },
+    { k: "snow", x: .37, s: .62, c: "#1d1d1b" }, { k: "snow", x: .63, s: .66, c: "#d23f31" },
+    { k: "tree", x: .16, s: .8 }, { k: "snow", x: .86, s: .58, c: "#2f7a45" }
+  ];
   function size(){
     const b = fx.getBoundingClientRect(); W = b.width; H = b.height;
     fx.width = Math.max(1, W * D); fx.height = Math.max(1, H * D);
-    R = Math.max(10, Math.min(W * 0.1, H * 0.33)); r = R * 0.68; cx = W * 0.5; base = H - 1;
+    R = Math.max(8, Math.min(W * 0.068, H * 0.24)); cx = W * 0.5; base = H - 1;
   }
   function ball(x, y, rad, rot){
     fc.fillStyle = "#f4f1ea"; fc.beginPath(); fc.arc(x, y, rad, 0, 6.283); fc.fill();
-    fc.fillStyle = "rgba(29,29,27,.08)";                         // 그림자 쪽
+    fc.fillStyle = "rgba(29,29,27,.08)";
     fc.beginPath(); fc.arc(x + rad * .18, y + rad * .18, rad * .82, -0.3, 2.4); fc.arc(x, y, rad, 2.4, -0.3, true); fc.fill();
-    fc.fillStyle = "rgba(29,29,27,.13)";                         // 굴러가는 게 보이게 작은 점
-    for (let k = 0; k < 3; k++){ const a = rot + k * 2.094; fc.beginPath(); fc.arc(x + Math.cos(a) * rad * .55, y + Math.sin(a) * rad * .55, rad * .07, 0, 6.283); fc.fill(); }
+    if (rot !== null){ fc.fillStyle = "rgba(29,29,27,.13)";
+      for (let k = 0; k < 3; k++){ const a = rot + k * 2.094; fc.beginPath(); fc.arc(x + Math.cos(a) * rad * .55, y + Math.sin(a) * rad * .55, rad * .07, 0, 6.283); fc.fill(); } }
+  }
+  function face(x, hy, r, s, scarf, flip){
+    fc.fillStyle = scarf;
+    fc.beginPath(); (fc.roundRect ? fc.roundRect(x - r * .95 * s, hy + r * .62, r * 1.9 * s, r * .34, r * .17) : fc.rect(x - r * .95 * s, hy + r * .62, r * 1.9 * s, r * .34)); fc.fill();
+    fc.fillStyle = "#1d1d1b";
+    fc.beginPath(); fc.arc(x - r * .34, hy - r * .16, r * .11 * s, 0, 6.283); fc.arc(x + r * .34, hy - r * .16, r * .11 * s, 0, 6.283); fc.fill();
+    const d = flip ? -1 : 1;
+    fc.fillStyle = "#e8742f";
+    fc.beginPath(); fc.moveTo(x, hy + r * .02); fc.lineTo(x + d * r * .95 * s, hy + r * .14); fc.lineTo(x, hy + r * .26); fc.fill();
+  }
+  function arms(x, by, br, s){
+    fc.strokeStyle = "#5a3b28"; fc.lineWidth = Math.max(1.2, br * .07); fc.lineCap = "round";
+    fc.beginPath(); fc.moveTo(x - br * .8, by - br * .2); fc.lineTo(x - br * (.8 + .7 * s), by - br * (.2 + .55 * s));
+    fc.moveTo(x + br * .8, by - br * .2); fc.lineTo(x + br * (.8 + .7 * s), by - br * (.2 + .55 * s)); fc.stroke();
+  }
+  function snowman(x, br, s, scarf, flip){                       // 완성된 눈사람, 아래를 기준으로 커지며 등장
+    if (s <= 0) return;
+    fc.save(); fc.translate(x, base); fc.scale(s, s); fc.translate(-x, -base);
+    const by = base - br, r = br * .68, hy = by - br - r * .62;
+    arms(x, by, br, 1); ball(x, by, br, null); ball(x, hy, r, null); face(x, hy, r, 1, scarf, flip);
+    fc.restore();
+  }
+  function tree(x, h, s){                                         // 납작한 크리스마스 트리
+    if (s <= 0) return;
+    fc.save(); fc.translate(x, base); fc.scale(s, s);
+    const w = h * .62;
+    fc.fillStyle = "#6b4630"; fc.fillRect(-w * .09, -h * .16, w * .18, h * .16);
+    const tiers = [[.16, .62, 1], [.38, .78, .8], [.58, .96, .6]];
+    tiers.forEach(([y0, y1, k]) => {
+      fc.fillStyle = "#2f7a45"; fc.beginPath(); fc.moveTo(0, -h * y1); fc.lineTo(w * .5 * k, -h * y0); fc.lineTo(-w * .5 * k, -h * y0); fc.fill();
+      fc.fillStyle = "#f4f1ea"; fc.beginPath(); fc.moveTo(-w * .5 * k, -h * y0); fc.lineTo(w * .5 * k, -h * y0); fc.lineTo(w * .42 * k, -h * (y0 + .05)); fc.lineTo(-w * .42 * k, -h * (y0 + .05)); fc.fill();
+    });
+    fc.fillStyle = "#d23f31"; [[-.16,.3],[.14,.46],[-.06,.68],[.2,.24]].forEach(([dx,dy]) => { fc.beginPath(); fc.arc(w * dx, -h * dy, h * .035, 0, 6.283); fc.fill(); });
+    fc.fillStyle = "#f2c14e"; fc.beginPath();
+    for (let k = 0; k < 10; k++){ const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? h * .045 : h * .1; fc.lineTo(Math.cos(a) * rr, -h * .99 + Math.sin(a) * rr); }
+    fc.fill(); fc.restore();
   }
   function frame(now){
     if (id !== fxRun) return;
@@ -534,39 +577,30 @@ function startSnowman(){
     const t = now - t0;
     fc.setTransform(D,0,0,D,0,0); fc.clearRect(0,0,W,H);
     if (t < 0){ requestAnimationFrame(frame); return; }
-    // 1) 몸통: 왼쪽에서 굴러오며 점점 커짐
+    const T1 = ROLL + DROP + FACE * .6;                          // 주인공이 완성될 즈음부터 친구들 등장
+    crew.forEach((m, i) => {
+      const s = back((t - T1 - i * GAP) / POP);
+      if (m.k === "tree") tree(W * m.x, R * 3.6 * m.s, s);
+      else snowman(W * m.x, R * m.s, s, m.c, m.x > .5);
+    });
+    // 주인공: 왼쪽에서 굴러오며 커지고, 머리가 톡 떨어져 얹힘
     const p = Math.min(t / ROLL, 1), e = ease(p);
-    const br = R * (0.28 + 0.72 * e), bx = -br + (cx + br) * e, by = base - br;
+    const br = R * (0.28 + 0.72 * e), bx = -br + (cx + br) * e, by = base - br, r = R * .68;
     if (p < 1 && Math.random() < .5) puffs.push({ x: bx - br * .8, y: base - 2, vx: -.4 - Math.random(), vy: -.6 - Math.random(), a: 1 });
     puffs = puffs.filter(q => (q.a -= .04) > 0);
-    puffs.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += .06; fc.fillStyle = "rgba(244,241,234," + q.a + ")"; fc.beginPath(); fc.arc(q.x, q.y, 1.8, 0, 6.283); fc.fill(); });
-    ball(bx, by, br, bx / br);
-    // 2) 머리: 위에서 톡 떨어져 얹힘
-    const hyEnd = by - br - r * 0.62;
+    puffs.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += .06; fc.fillStyle = "rgba(244,241,234," + q.a + ")"; fc.beginPath(); fc.arc(q.x, q.y, 1.6, 0, 6.283); fc.fill(); });
+    const hyEnd = by - br - r * .62;
+    if (t > ROLL + DROP) arms(cx, by, br, back((t - ROLL - DROP) / FACE));
+    ball(bx, by, br, p < 1 ? bx / br : 2.2);
     if (t > ROLL){
       const q = Math.min((t - ROLL) / DROP, 1);
       let hy;
       if (q < .65){ const k = q / .65; hy = -r + (hyEnd + r) * k * k; }
       else { const k = (q - .65) / .35; hy = hyEnd - Math.sin(k * Math.PI) * r * .3; }
-      // 팔(나뭇가지)과 목도리, 얼굴은 머리가 앉은 뒤 퐁 하고 생김
-      if (t > ROLL + DROP){
-        const s = back(Math.min((t - ROLL - DROP) / FACE, 1));
-        fc.strokeStyle = "#5a3b28"; fc.lineWidth = Math.max(1.5, R * .07); fc.lineCap = "round";
-        fc.beginPath(); fc.moveTo(cx - br * .8, by - br * .2); fc.lineTo(cx - br * (.8 + .7 * s), by - br * (.2 + .55 * s));
-        fc.moveTo(cx + br * .8, by - br * .2); fc.lineTo(cx + br * (.8 + .7 * s), by - br * (.2 + .55 * s)); fc.stroke();
-      }
       ball(cx, hy, r, 0.6);
-      if (t > ROLL + DROP){
-        const s = back(Math.min((t - ROLL - DROP) / FACE, 1));
-        fc.fillStyle = "#d23f31";                                   // 빨간 목도리
-        fc.beginPath(); fc.roundRect ? fc.roundRect(cx - r * .95 * s, hyEnd + r * .62, r * 1.9 * s, r * .34, r * .17) : fc.rect(cx - r * .95 * s, hyEnd + r * .62, r * 1.9 * s, r * .34); fc.fill();
-        fc.fillStyle = "#1d1d1b";
-        fc.beginPath(); fc.arc(cx - r * .34, hyEnd - r * .16, r * .11 * s, 0, 6.283); fc.arc(cx + r * .34, hyEnd - r * .16, r * .11 * s, 0, 6.283); fc.fill();
-        fc.fillStyle = "#e8742f";
-        fc.beginPath(); fc.moveTo(cx, hyEnd + r * .02); fc.lineTo(cx + r * .95 * s, hyEnd + r * .14); fc.lineTo(cx, hyEnd + r * .26); fc.fill();
-      }
+      if (t > ROLL + DROP) face(cx, hyEnd, r, back((t - ROLL - DROP) / FACE), "#d23f31", false);
     }
-    if (t < ROLL + DROP + FACE + 120 || puffs.length) requestAnimationFrame(frame);
+    if (t < T1 + crew.length * GAP + POP + 150 || puffs.length) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 }
