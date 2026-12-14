@@ -506,194 +506,27 @@ function showInvite(){
   $("sheet").classList.add("show");
   try { localStorage.setItem("invite_seen", "1"); } catch(e){}
 }
-// ---------- 초대장 위: 예수님이 눈을 굴려 눈사람을 만들고, 트리를 계속 꾸미는 장면 ----------
+// ---------- 초대장 위: 눈 굴려서 눈사람 만들기 ----------
 const fx = $("fx"), fc = fx.getContext("2d");
 let fxRun = 0;
 function stopSnowman(){ fxRun++; fc.setTransform(1,0,0,1,0,0); fc.clearRect(0,0,fx.width,fx.height); }
 function startSnowman(){
   const id = ++fxRun, D = Math.min(devicePixelRatio || 1, 2);
-  const START = 650, ROLL = 2300, DROP = 650, FACE = 450, POP = 480, GAP = 190, CYCLE = 1150;
-  let W, H, R, cx, base, JH, t0 = null, puffs = [];
+  const ROLL = 1600, DROP = 700, FACE = 500, START = 650;   // 초대장이 올라온 뒤 시작
+  let W, H, R, r, cx, base, t0 = null, puffs = [];
   const ease = t => 1 - Math.pow(1 - t, 3);
-  const io = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-  const back = t => { t = Math.max(0, Math.min(1, t)); const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
-  const crew = [
-    { k: "tree", x: .07, s: 1.25 }, { k: "snow", x: .25, s: .78, c: "#6f9a4a" },
-    { k: "snow", x: .75, s: .86, c: "#f2c14e" }, { k: "tree", x: .93, s: 1.05, deco: true },
-    { k: "snow", x: .37, s: .62, c: "#3a6fd8" }, { k: "snow", x: .63, s: .66, c: "#d23f31" },
-    { k: "tree", x: .16, s: .8 }, { k: "snow", x: .86, s: .58, c: "#6f9a4a" }
-  ];
-  const ORN = ["#d23f31", "#f2c14e", "#3a6fd8", "#e8e4dc", "#c03a8a"];
-  const SLOTS = [[-.2,.26],[.16,.3],[-.05,.42],[.2,.2],[-.13,.5],[.08,.55],[-.02,.68],[.12,.4]];
+  const back = t => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
   function size(){
     const b = fx.getBoundingClientRect(); W = b.width; H = b.height;
     fx.width = Math.max(1, W * D); fx.height = Math.max(1, H * D);
-    R = Math.max(8, Math.min(W * 0.068, H * 0.24)); cx = W * 0.5; base = H - 1; JH = R * 3.3;
+    R = Math.max(10, Math.min(W * 0.1, H * 0.33)); r = R * 0.68; cx = W * 0.5; base = H - 1;
   }
-  // ----- 입체 표현: 위 왼쪽에서 빛, 아래에 그림자 -----
-  function shadow(x, w){ fc.fillStyle = "rgba(0,0,0,.28)"; fc.beginPath(); fc.ellipse(x, base - 1, w, w * .2, 0, 0, 6.283); fc.fill(); }
   function ball(x, y, rad, rot){
-    const g = fc.createRadialGradient(x - rad * .38, y - rad * .42, rad * .08, x, y, rad * 1.04);
-    g.addColorStop(0, "#ffffff"); g.addColorStop(.5, "#f1ede4"); g.addColorStop(1, "#bdb5a6");
-    fc.fillStyle = g; fc.beginPath(); fc.arc(x, y, rad, 0, 6.283); fc.fill();
-    fc.strokeStyle = "rgba(150,140,125,.22)"; fc.lineWidth = Math.max(.5, rad * .03);   // 눈 질감
-    for (let k = 0; k < 5; k++){ const a = k * 1.3 + 0.4, dd = rad * (.35 + .1 * (k % 3)); fc.beginPath(); fc.moveTo(x + Math.cos(a) * dd, y + Math.sin(a) * dd); fc.lineTo(x + Math.cos(a) * dd + rad * .12, y + Math.sin(a) * dd - rad * .05); fc.stroke(); }
-    if (rot !== null){ fc.fillStyle = "rgba(120,110,95,.25)";
-      for (let k = 0; k < 3; k++){ const a = rot + k * 2.094; fc.beginPath(); fc.arc(x + Math.cos(a) * rad * .55, y + Math.sin(a) * rad * .55, rad * .07, 0, 6.283); fc.fill(); } }
-  }
-  function gloss(x, y, rad, col){
-    const g = fc.createRadialGradient(x - rad * .35, y - rad * .35, rad * .1, x, y, rad);
-    g.addColorStop(0, "#fff"); g.addColorStop(.35, col); g.addColorStop(1, shade(col, -.45));
-    fc.fillStyle = g; fc.beginPath(); fc.arc(x, y, rad, 0, 6.283); fc.fill();
-  }
-  function shade(hex, k){ const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255;
-    const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)));
-    return "rgb(" + f(r) + "," + f(g) + "," + f(b) + ")"; }
-  // 니트 모자·목도리(끝이 늘어지고 술 달림)·웃는 입·단추·갈래 나뭇가지 팔 — 보내 준 눈사람 스타일
-  function knit(x, y, w, h, col){
-    fc.strokeStyle = shade(col, -.28); fc.lineWidth = Math.max(.6, h * .07);
-    const n = Math.max(3, Math.round(w / (h * .55)));
-    for (let i = 0; i <= n; i++){ const xx = x + w * i / n; fc.beginPath(); fc.moveTo(xx - h * .12, y + h * .15); fc.lineTo(xx, y + h * .5); fc.lineTo(xx + h * .12, y + h * .15); fc.stroke(); }
-  }
-  function face(x, hy, r, s, col, flip){
-    const d = flip ? -1 : 1;
-    const sy = hy + r * .58, sh = r * .4, sw = r * 2 * s;
-    const g = fc.createLinearGradient(0, sy, 0, sy + sh); g.addColorStop(0, shade(col, .22)); g.addColorStop(1, shade(col, -.3));
-    fc.fillStyle = g; fc.beginPath(); (fc.roundRect ? fc.roundRect(x - sw / 2, sy, sw, sh, sh / 2) : fc.rect(x - sw / 2, sy, sw, sh)); fc.fill();
-    knit(x - sw / 2 + sh * .3, sy, sw - sh * .6, sh, col);
-    const tx = x - d * r * .55, tw = r * .42, th = r * 1.05 * s;
-    const tg = fc.createLinearGradient(tx - tw / 2, 0, tx + tw / 2, 0); tg.addColorStop(0, shade(col, .1)); tg.addColorStop(1, shade(col, -.35));
-    fc.fillStyle = tg; fc.save(); fc.translate(tx, sy + sh * .6); fc.rotate(d * .12);
-    fc.fillRect(-tw / 2, 0, tw, th);
-    fc.strokeStyle = shade(col, -.2); fc.lineWidth = Math.max(.6, r * .04);
-    for (let i = 0; i < 5; i++){ const q = -tw / 2 + tw * (i + .5) / 5; fc.beginPath(); fc.moveTo(q, th); fc.lineTo(q, th + r * .16); fc.stroke(); }
-    fc.restore();
-    fc.fillStyle = "#1d1d1b";
-    fc.beginPath(); fc.arc(x - r * .32, hy - r * .1, r * .1 * s, 0, 6.283); fc.arc(x + r * .32, hy - r * .1, r * .1 * s, 0, 6.283); fc.fill();
-    for (let i = 0; i < 5; i++){ const a = Math.PI * (.22 + .56 * i / 4); fc.beginPath(); fc.arc(x + Math.cos(a) * r * .42, hy + r * .04 + Math.sin(a) * r * .3, r * .045 * s, 0, 6.283); fc.fill(); }
-    const cg = fc.createLinearGradient(0, hy, 0, hy + r * .28); cg.addColorStop(0, "#f39a55"); cg.addColorStop(1, "#c85a1c"); fc.fillStyle = cg;
-    fc.beginPath(); fc.moveTo(x, hy + r * .02); fc.lineTo(x + d * r * .8 * s, hy + r * .13); fc.lineTo(x, hy + r * .24); fc.fill();
-    const hb = hy - r * .55, hw = r * 1.75 * s;
-    const hg = fc.createLinearGradient(x - hw / 2, 0, x + hw / 2, 0); hg.addColorStop(0, shade(col, .2)); hg.addColorStop(1, shade(col, -.35));
-    fc.fillStyle = hg; fc.beginPath(); fc.ellipse(x, hb, hw * .45, r * .78 * s, 0, Math.PI, 0); fc.fill();
-    knit(x - hw * .36, hb - r * .62 * s, hw * .72, r * .5 * s, col);
-    fc.fillStyle = shade(col, -.08); fc.beginPath(); (fc.roundRect ? fc.roundRect(x - hw / 2, hb - r * .08, hw, r * .36, r * .14) : fc.rect(x - hw / 2, hb - r * .08, hw, r * .36)); fc.fill();
-    fc.strokeStyle = shade(col, -.32); fc.lineWidth = Math.max(.6, r * .045);
-    for (let i = 1; i < 9; i++){ const xx = x - hw / 2 + hw * i / 9; fc.beginPath(); fc.moveTo(xx, hb - r * .04); fc.lineTo(xx, hb + r * .24); fc.stroke(); }
-    const pr = r * .26 * s, py = hb - r * .8 * s;
-    const pg = fc.createRadialGradient(x - pr * .3, py - pr * .3, pr * .1, x, py, pr * 1.1); pg.addColorStop(0, shade(col, .35)); pg.addColorStop(1, shade(col, -.3));
-    fc.fillStyle = pg; fc.beginPath();
-    for (let k = 0; k < 16; k++){ const a = k * Math.PI / 8, rr = pr * (k % 2 ? .82 : 1.08); fc.lineTo(x + Math.cos(a) * rr, py + Math.sin(a) * rr); }
-    fc.fill();
-  }
-  function buttons(x, by, br, s){
-    for (let i = 0; i < 3; i++){ const yy = by - br * .55 + i * br * .42; fc.fillStyle = "#1d1d1b"; fc.beginPath(); fc.arc(x, yy, br * .085 * s, 0, 6.283); fc.fill();
-      fc.fillStyle = "rgba(255,255,255,.35)"; fc.beginPath(); fc.arc(x - br * .025, yy - br * .025, br * .028 * s, 0, 6.283); fc.fill(); }
-  }
-  function arms(x, by, br, s){
-    fc.strokeStyle = "#6b4630"; fc.lineWidth = Math.max(1.1, br * .065); fc.lineCap = "round";
-    [-1, 1].forEach(d => {
-      const x0 = x + d * br * .82, y0 = by - br * .25, x1 = x + d * br * (.82 + .8 * s), y1 = by - br * (.25 + .5 * s);
-      fc.beginPath(); fc.moveTo(x0, y0); fc.lineTo(x1, y1);
-      const mx = x0 + (x1 - x0) * .62, my = y0 + (y1 - y0) * .62;
-      fc.moveTo(mx, my); fc.lineTo(mx + d * br * .18 * s, my - br * .28 * s);
-      fc.moveTo(x1, y1); fc.lineTo(x1 + d * br * .2 * s, y1 + br * .02 * s);
-      fc.moveTo(x1, y1); fc.lineTo(x1 + d * br * .08 * s, y1 - br * .2 * s);
-      fc.stroke();
-    });
-  }
-  function snowman(x, br, s, scarf, flip){
-    if (s <= 0) return;
-    fc.save(); fc.translate(x, base); fc.scale(s, s); fc.translate(-x, -base);
-    const by = base - br, r = br * .68, hy = by - br - r * .62;
-    shadow(x, br * .95); arms(x, by, br, 1); ball(x, by, br, null); buttons(x, by, br, 1); ball(x, hy, r, null); face(x, hy, r, 1, scarf, flip);
-    fc.restore();
-  }
-  function tree(x, h, s, orns, now){
-    if (s <= 0) return;
-    fc.save(); fc.translate(x, base); fc.scale(s, s);
-    const w = h * .62;
-    fc.fillStyle = "rgba(0,0,0,.28)"; fc.beginPath(); fc.ellipse(0, -1, w * .42, w * .08, 0, 0, 6.283); fc.fill();
-    const tg = fc.createLinearGradient(-w * .09, 0, w * .09, 0); tg.addColorStop(0, "#8a5c3e"); tg.addColorStop(1, "#4a2f1e");
-    fc.fillStyle = tg; fc.fillRect(-w * .09, -h * .16, w * .18, h * .16);
-    [[.16, .62, 1], [.38, .78, .8], [.58, .96, .6]].forEach(([y0, y1, k]) => {
-      const g = fc.createLinearGradient(-w * .5 * k, 0, w * .5 * k, 0);
-      g.addColorStop(0, "#4fae6b"); g.addColorStop(.45, "#2f7a45"); g.addColorStop(1, "#174a2a");
-      fc.fillStyle = g; fc.beginPath(); fc.moveTo(0, -h * y1); fc.lineTo(w * .5 * k, -h * y0); fc.lineTo(-w * .5 * k, -h * y0); fc.fill();
-      fc.fillStyle = "#f4f1ea"; fc.beginPath(); fc.moveTo(-w * .5 * k, -h * y0); fc.lineTo(w * .5 * k, -h * y0); fc.lineTo(w * .42 * k, -h * (y0 + .05)); fc.lineTo(-w * .42 * k, -h * (y0 + .05)); fc.fill();
-    });
-    (orns || [[-.16,.3,"#d23f31"],[.14,.46,"#d23f31"],[-.06,.68,"#d23f31"],[.2,.24,"#d23f31"]]).forEach(([dx, dy, c, sc]) =>
-      { const sz = sc === undefined ? 1 : sc; if (sz > 0) gloss(w * dx, -h * dy, h * .04 * sz, c); });
-    const sg = fc.createLinearGradient(0, -h * 1.1, 0, -h * .9); sg.addColorStop(0, "#ffe08a"); sg.addColorStop(1, "#d99a1e");
-    fc.fillStyle = sg; fc.beginPath();
-    for (let k = 0; k < 10; k++){ const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? h * .045 : h * .1; fc.lineTo(Math.cos(a) * rr, -h * .99 + Math.sin(a) * rr); }
-    fc.fill(); fc.restore();
-  }
-  // ----- 예수님: 영상 속 캐릭터(큰 머리, 풍성한 갈색 머리·수염, 큰 눈, 흰 옷 + 빨간 숄)를 옆모습으로 -----
-  function fluff(cx0, cy0, rx, ry, bumps, col, from, to){            // 털실처럼 울퉁불퉁한 덩어리
-    fc.fillStyle = col; fc.beginPath();
-    const n = bumps * 3;
-    for (let k = 0; k <= n; k++){ const a = from + (to - from) * k / n, m = k % 3 === 1 ? 1.05 : .97;
-      fc.lineTo(cx0 + Math.cos(a) * rx * m, cy0 + Math.sin(a) * ry * m); }
-    fc.closePath(); fc.fill();
-  }
-  function jesus(x, dir, walk, phase, hand, holding){
-    const h = JH;
-    fc.save(); fc.translate(x, base); fc.scale(dir, 1);
-    fc.fillStyle = "rgba(0,0,0,.25)"; fc.beginPath(); fc.ellipse(0, -1, h * .2, h * .035, 0, 0, 6.283); fc.fill();
-    const bob = walk ? Math.abs(Math.sin(phase)) * h * .02 : 0;
-    fc.translate(0, -bob);
-    if (walk) fc.rotate(.06);                                           // 밀 때 살짝 앞으로 기울기
-    for (let k = 0; k < 2; k++){                                        // 샌들
-      const off = walk ? Math.sin(phase + k * Math.PI) * h * .07 : (k ? .03 : -.03) * h;
-      fc.fillStyle = k ? "#7a5136" : "#5e3d28"; fc.beginPath(); fc.ellipse(off + h * .02, -h * .016, h * .05, h * .02, 0, 0, 6.283); fc.fill();
-    }
-    // 흰 옷 (몸은 작게 — 머리가 큰 귀여운 비율)
-    const sway = walk ? Math.sin(phase) * h * .012 : 0;
-    const rg = fc.createLinearGradient(-h * .16, 0, h * .16, 0);
-    rg.addColorStop(0, "#d8cdb9"); rg.addColorStop(.55, "#f6f1e6"); rg.addColorStop(1, "#e0d6c4");
-    fc.fillStyle = rg; fc.beginPath();
-    fc.moveTo(-h * .12, -h * .56); fc.quadraticCurveTo(0, -h * .6, h * .11, -h * .56);
-    fc.lineTo(h * .16 + sway, -h * .03); fc.quadraticCurveTo(0, 0, -h * .16 + sway, -h * .03); fc.closePath(); fc.fill();
-    // 빨간 숄: 어깨에서 대각선으로 + 뒤로 늘어짐
-    const sg = fc.createLinearGradient(0, -h * .6, 0, -h * .2); sg.addColorStop(0, "#d2483c"); sg.addColorStop(1, "#9b2a22");
-    fc.fillStyle = sg; fc.beginPath();
-    fc.moveTo(-h * .13, -h * .57); fc.lineTo(-h * .02, -h * .6); fc.lineTo(h * .12, -h * .3); fc.lineTo(h * .08, -h * .24);
-    fc.lineTo(-h * .1, -h * .45); fc.lineTo(-h * .15, -h * .2); fc.lineTo(-h * .19, -h * .23); fc.closePath(); fc.fill();
-    // 머리: 뒤쪽 풍성한 머리카락(어깨까지)
-    const HX = h * .0, HY = -h * .74, HR = h * .235;
-    fluff(HX - h * .05, HY + h * .02, HR * 1.08, HR * 1.12, 12, "#6a4428", Math.PI * .35, Math.PI * 2.1);
-    fluff(HX - h * .1, HY + h * .17, HR * .5, HR * .65, 7, "#5e3b22", 0, Math.PI * 2);
-    // 얼굴
-    const sk = fc.createRadialGradient(HX + HR * .35, HY - HR * .1, HR * .1, HX + HR * .15, HY, HR * .95);
-    sk.addColorStop(0, "#fbe0c6"); sk.addColorStop(1, "#e2aa82"); fc.fillStyle = sk;
-    fc.beginPath(); fc.ellipse(HX + HR * .24, HY + HR * .02, HR * .8, HR * .86, 0, 0, 6.283); fc.fill();
-    // 볼 (발그레)
-    fc.fillStyle = "rgba(232,120,110,.45)"; fc.beginPath(); fc.ellipse(HX + HR * .45, HY + HR * .22, HR * .2, HR * .14, 0, 0, 6.283); fc.fill();
-    // 수염: 얼굴 아래 앞쪽을 덮는 풍성한 수염
-    fluff(HX + HR * .3, HY + HR * .62, HR * .62, HR * .5, 10, "#6a4428", -Math.PI * .1, Math.PI * 1.15);
-    fluff(HX + HR * .6, HY + HR * .33, HR * .3, HR * .14, 6, "#6a4428", Math.PI * .9, Math.PI * 2.1);   // 콧수염
-    // 웃는 입
-    fc.strokeStyle = "#7a3a2c"; fc.lineWidth = Math.max(.8, HR * .06); fc.lineCap = "round";
-    fc.beginPath(); fc.arc(HX + HR * .6, HY + HR * .42, HR * .13, Math.PI * .15, Math.PI * .8); fc.stroke();
-    // 코
-    fc.fillStyle = "#e9b08a"; fc.beginPath(); fc.ellipse(HX + HR * .93, HY + HR * .1, HR * .13, HR * .11, 0, 0, 6.283); fc.fill();
-    // 큰 눈 (흰자 + 갈색 눈동자 + 반짝임) + 눈썹
-    fc.fillStyle = "#fff"; fc.beginPath(); fc.ellipse(HX + HR * .62, HY - HR * .14, HR * .2, HR * .23, 0, 0, 6.283); fc.fill();
-    fc.fillStyle = "#4a2a18"; fc.beginPath(); fc.arc(HX + HR * .7, HY - HR * .12, HR * .13, 0, 6.283); fc.fill();
-    fc.fillStyle = "#1d1d1b"; fc.beginPath(); fc.arc(HX + HR * .72, HY - HR * .12, HR * .07, 0, 6.283); fc.fill();
-    fc.fillStyle = "#fff"; fc.beginPath(); fc.arc(HX + HR * .67, HY - HR * .17, HR * .04, 0, 6.283); fc.fill();
-    fc.strokeStyle = "#5a3820"; fc.lineWidth = Math.max(1, HR * .09);
-    fc.beginPath(); fc.moveTo(HX + HR * .45, HY - HR * .44); fc.quadraticCurveTo(HX + HR * .65, HY - HR * .55, HX + HR * .85, HY - HR * .42); fc.stroke();
-    // 앞머리(이마 위 웨이브)
-    fluff(HX + HR * .12, HY - HR * .64, HR * .74, HR * .32, 9, "#6a4428", Math.PI * .95, Math.PI * 2.05);
-    // 팔 (흰 소매) + 손
-    const sx = h * .03, sy = -h * .52;
-    fc.strokeStyle = "#ece3d3"; fc.lineWidth = h * .06; fc.lineCap = "round";
-    fc.beginPath(); fc.moveTo(sx, sy); fc.quadraticCurveTo((sx + hand[0]) * .55, (sy + hand[1]) * .5 + h * .03, hand[0], hand[1]); fc.stroke();
-    fc.fillStyle = "#eab995"; fc.beginPath(); fc.arc(hand[0], hand[1], h * .03, 0, 6.283); fc.fill();
-    if (holding) gloss(hand[0] + h * .035, hand[1] - h * .012, h * .03, holding);
-    fc.restore();
+    fc.fillStyle = "#f4f1ea"; fc.beginPath(); fc.arc(x, y, rad, 0, 6.283); fc.fill();
+    fc.fillStyle = "rgba(29,29,27,.08)";                         // 그림자 쪽
+    fc.beginPath(); fc.arc(x + rad * .18, y + rad * .18, rad * .82, -0.3, 2.4); fc.arc(x, y, rad, 2.4, -0.3, true); fc.fill();
+    fc.fillStyle = "rgba(29,29,27,.13)";                         // 굴러가는 게 보이게 작은 점
+    for (let k = 0; k < 3; k++){ const a = rot + k * 2.094; fc.beginPath(); fc.arc(x + Math.cos(a) * rad * .55, y + Math.sin(a) * rad * .55, rad * .07, 0, 6.283); fc.fill(); }
   }
   function frame(now){
     if (id !== fxRun) return;
@@ -701,61 +534,39 @@ function startSnowman(){
     const t = now - t0;
     fc.setTransform(D,0,0,D,0,0); fc.clearRect(0,0,W,H);
     if (t < 0){ requestAnimationFrame(frame); return; }
-    const T1 = ROLL + DROP + FACE * .6;
-    // 장식할 트리 위치와 예수님이 설 자리
-    const dt = crew.find(m => m.deco), treeX = W * dt.x, treeH = R * 3.6 * dt.s;
-    const standX = treeX - JH * .2 - treeH * .12;
-    // 1) 주인공 눈덩이: 오른쪽 화면 밖에서 예수님이 굴려 옴
-    const p = Math.min(t / ROLL, 1), e = io(p);
-    const br = R * (0.28 + 0.72 * e), startX = W + br + JH * .3;
-    const bx = startX + (cx - startX) * e, by = base - br, r = R * .68;
-    const pushX = bx + br + JH * .2;
-    // 2) 예수님 위치/동작
-    const TW = ROLL + DROP + 250, walkDist = Math.abs(standX - pushX), WALK = Math.max(700, walkDist / .07);
-    const TD = TW + WALK;
-    let jx, dir, walking, phase = t * .016, hand, holding = null;
-    if (t < ROLL){ jx = pushX; dir = -1; walking = true;
-      hand = [JH * .22, -Math.min(JH * .5, Math.max(JH * .2, br * 1.1))]; }
-    else if (t < TW){ jx = pushX; dir = -1; walking = false; hand = [JH * .16, -JH * .42]; }
-    else if (t < TD){ const q = io((t - TW) / WALK); jx = pushX + (standX - pushX) * q; dir = standX > pushX ? 1 : -1; walking = true; hand = [JH * .08, -JH * .4]; }
-    else { jx = standX; dir = 1; walking = false;
-      const c = ((t - TD) % CYCLE) / CYCLE, a = c < .5 ? io(c / .5) : 1 - io((c - .5) / .5);
-      hand = [JH * (.17 + .06 * a), -JH * (.42 + .4 * a)]; }
-    // 3) 트리 장식: 손을 뻗을 때마다 하나씩 달림, 다 차면 색이 바뀌며 계속
-    let orns = [];
-    if (t >= TD){
-      const k = Math.floor((t - TD + CYCLE * .5) / CYCLE), N = SLOTS.length;
-      for (let i = 0; i < Math.min(k, N); i++){
-        const placedAt = TD + (i + .5) * CYCLE - CYCLE * .5 + (k > N ? 0 : 0);
-        const pop = back((t - (TD + i * CYCLE + CYCLE * .5)) / 300);
-        orns.push([SLOTS[i][0], SLOTS[i][1], ORN[(i + Math.max(0, k - N)) % ORN.length], i < k - 1 || k > N ? 1 : pop]);
-      }
-      holding = ORN[(k + Math.max(0, k - N)) % ORN.length];
-    }
-    crew.forEach((m, i) => {
-      const s = back((t - T1 - i * GAP) / POP);
-      if (m.k === "tree") tree(W * m.x, R * 3.6 * m.s, s, m.deco ? orns : null, now);
-      else snowman(W * m.x, R * m.s, s, m.c, m.x > .5);
-    });
-    // 주인공 눈사람
-    if (p < 1 && Math.random() < .55) puffs.push({ x: bx + br * .8, y: base - 2, vx: .4 + Math.random(), vy: -.6 - Math.random(), a: 1 });
+    // 1) 몸통: 왼쪽에서 굴러오며 점점 커짐
+    const p = Math.min(t / ROLL, 1), e = ease(p);
+    const br = R * (0.28 + 0.72 * e), bx = -br + (cx + br) * e, by = base - br;
+    if (p < 1 && Math.random() < .5) puffs.push({ x: bx - br * .8, y: base - 2, vx: -.4 - Math.random(), vy: -.6 - Math.random(), a: 1 });
     puffs = puffs.filter(q => (q.a -= .04) > 0);
-    puffs.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += .06; fc.fillStyle = "rgba(244,241,234," + q.a + ")"; fc.beginPath(); fc.arc(q.x, q.y, 1.6, 0, 6.283); fc.fill(); });
-    const hyEnd = by - br - r * .62;
-    shadow(bx, br * .95);
-    if (t > ROLL + DROP) arms(cx, by, br, back((t - ROLL - DROP) / FACE));
-    ball(bx, by, br, p < 1 ? -bx / br : null);
-    if (t > ROLL + DROP) buttons(cx, by, br, back((t - ROLL - DROP) / FACE));
+    puffs.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += .06; fc.fillStyle = "rgba(244,241,234," + q.a + ")"; fc.beginPath(); fc.arc(q.x, q.y, 1.8, 0, 6.283); fc.fill(); });
+    ball(bx, by, br, bx / br);
+    // 2) 머리: 위에서 톡 떨어져 얹힘
+    const hyEnd = by - br - r * 0.62;
     if (t > ROLL){
       const q = Math.min((t - ROLL) / DROP, 1);
       let hy;
       if (q < .65){ const k = q / .65; hy = -r + (hyEnd + r) * k * k; }
       else { const k = (q - .65) / .35; hy = hyEnd - Math.sin(k * Math.PI) * r * .3; }
-      ball(cx, hy, r, null);
-      if (t > ROLL + DROP) face(cx, hyEnd, r, back((t - ROLL - DROP) / FACE), "#6f9a4a", false);
+      // 팔(나뭇가지)과 목도리, 얼굴은 머리가 앉은 뒤 퐁 하고 생김
+      if (t > ROLL + DROP){
+        const s = back(Math.min((t - ROLL - DROP) / FACE, 1));
+        fc.strokeStyle = "#5a3b28"; fc.lineWidth = Math.max(1.5, R * .07); fc.lineCap = "round";
+        fc.beginPath(); fc.moveTo(cx - br * .8, by - br * .2); fc.lineTo(cx - br * (.8 + .7 * s), by - br * (.2 + .55 * s));
+        fc.moveTo(cx + br * .8, by - br * .2); fc.lineTo(cx + br * (.8 + .7 * s), by - br * (.2 + .55 * s)); fc.stroke();
+      }
+      ball(cx, hy, r, 0.6);
+      if (t > ROLL + DROP){
+        const s = back(Math.min((t - ROLL - DROP) / FACE, 1));
+        fc.fillStyle = "#d23f31";                                   // 빨간 목도리
+        fc.beginPath(); fc.roundRect ? fc.roundRect(cx - r * .95 * s, hyEnd + r * .62, r * 1.9 * s, r * .34, r * .17) : fc.rect(cx - r * .95 * s, hyEnd + r * .62, r * 1.9 * s, r * .34); fc.fill();
+        fc.fillStyle = "#1d1d1b";
+        fc.beginPath(); fc.arc(cx - r * .34, hyEnd - r * .16, r * .11 * s, 0, 6.283); fc.arc(cx + r * .34, hyEnd - r * .16, r * .11 * s, 0, 6.283); fc.fill();
+        fc.fillStyle = "#e8742f";
+        fc.beginPath(); fc.moveTo(cx, hyEnd + r * .02); fc.lineTo(cx + r * .95 * s, hyEnd + r * .14); fc.lineTo(cx, hyEnd + r * .26); fc.fill();
+      }
     }
-    jesus(jx, dir, walking, phase, hand, t >= TD ? holding : null);
-    requestAnimationFrame(frame);                                  // 초대장이 떠 있는 동안 계속 움직임
+    if (t < ROLL + DROP + FACE + 120 || puffs.length) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 }
