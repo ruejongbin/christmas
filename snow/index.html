@@ -355,8 +355,6 @@
       <button class="btn paper" id="share">링크 복사</button>
     </div>
     <p class="contact" id="contact"></p>
-    <button class="again" id="again">↺ 영상 다시 보기</button>
-    <p class="credit">♪ Music: MokkaMusic – Christmas Evening · inaudio.org</p>
   </div>
   </div>
 </section>
@@ -511,7 +509,7 @@ $("snd").onclick = (e) => {
 };
 $("tap").onclick = () => { $("tap").classList.remove("show"); setSound(true); play(); };
 $("skip").onclick = () => { mode = "main"; v.pause(); try{ v.currentTime = v.duration - 0.05; }catch(e){} showInvite(); };
-$("close").onclick = () => playClip(SANTA);   // X → 산타 영상
+$("close").onclick = () => playClip(mode === "santa" ? MAIN : SANTA);   // X 누를 때마다 예수님 ↔ 산타 번갈아
 $("backdrop").onclick = hideInvite;
 const MAIN = { src: "../invite.mp4", poster: "../poster.jpg" };
 const SANTA = { src: "../santa.mp4", poster: "../santa.jpg" };
@@ -528,7 +526,7 @@ function playClip(c){
   play();
 }
 function replay(){ playClip(MAIN); }
-$("again").onclick = replay;
+
 
 // 다른 앱으로 나가면 음악 멈춤, 돌아오면 다시
 document.addEventListener("visibilitychange", () => {
