@@ -633,7 +633,8 @@ $("snd").onclick = (e) => {
 $("tap").onclick = () => { $("tap").classList.remove("show"); setSound(true); play(); };
 $("skip").onclick = () => { mode = "main"; v.pause(); try{ v.currentTime = v.duration - 0.05; }catch(e){} showInvite(); };
 $("close").onclick = () => playClip(mode === "santa" ? MAIN : SANTA);   // X 누를 때마다 예수님 ↔ 산타 번갈아
-$("backdrop").onclick = hideInvite;
+// 초대장 바깥(어두운 배경)을 눌러도 초대장·영상은 그대로. 사진이 떠 있으면 사진만 닫힘
+$("backdrop").onclick = (e) => { e.stopPropagation(); $("lb").hidden = true; };
 const MAIN = { src: "invite.mp4", poster: "poster.jpg" };
 const SANTA = { src: "santa.mp4", poster: "santa.jpg" };
 function playClip(c){
